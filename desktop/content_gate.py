@@ -93,24 +93,9 @@ class ContentGate:
     def release_key(value):
         return tuple(str(value.get(k,'')) for k in ('provider','resource_id','filename','quality'))
 
-    @staticmethod
-    def featured_subset(values, query):
-        names={'bleach','attack on titan','sword art online','dragon ball z','one piece','naruto','demon slayer','jujutsu kaisen'}
-        q=normalize(query)
-        if q not in {normalize(x) for x in names}: return []
-        result=[]
-        for item in values:
-            if not isinstance(item,dict): continue
-            title=normalize(item.get('title',''))
-            # The provider labels its live-action One Piece series as 2023/Netflix.
-            # Exclude these obvious adaptations; other entries may remain ambiguous.
-            if q==normalize('One Piece') and (str(item.get('year',''))=='2023' or 'netflix' in title): continue
-            if title==q or title.startswith(q+' '): result.append(item)
-            if len(result)>=4:break
-        return result
-
     def request(self, action, payload):
         p=copy.deepcopy(payload)
+        if action=='home': return {'ok':False,'error':'Homepage discovery has been removed.'}
         try:
             if action=='search' and (blocked_text(p.get('query','')) or contains(p.get('query',''),'harem')):raise Blocked()
             if action=='details':return {'ok':True,'data':self.details(p)}
@@ -133,9 +118,8 @@ class ContentGate:
             if not isinstance(response,dict) or not response.get('ok'):return response
             if isinstance(response.get('data'),list):
                 values=response['data']
-                if action in {'home','search'}:
-                    if action=='search' and p.get('featured_anime') is True: values=self.featured_subset(values,p.get('query',''))
-                    anime=action=='search' and (p.get('anime_context') is True or any(w in str(p.get('query','')).lower() for w in ('anime','animation')))
+                if action=='search':
+                    anime=p.get('anime_context') is True or any(w in str(p.get('query','')).lower() for w in ('anime','animation'))
                     response={**response,'data':self.catalog(values,anime)}
                 elif action in {'favorites','toggle_favorite','history','remove_history','clear_history','releases'}:response={**response,'data':self.local(values)}
             return response

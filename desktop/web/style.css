@@ -19,4 +19,229 @@
 
 .content-filter-notice{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.content-filter-notice h3{font-size:18px;line-height:1.4}.content-filter-notice .hint{line-height:1.6;margin-top:10px}
 
-.feed-refresh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}.feed-refresh[hidden]{display:none}.cam-preference{display:flex;align-items:center;gap:10px;margin-top:18px}.cam-preference input{width:20px;height:20px;min-height:0;accent-color:#e50914}
+cam-preference{display:flex;align-items:center;gap:10px;margin-top:18px}.cam-preference input{width:20px;height:20px;min-height:0;accent-color:#e50914}
+
+/* ============================================================
+   YORU UI UPGRADE — append-only layer
+   Delete from this marker to EOF to revert to the original look.
+   ============================================================ */
+
+:root{
+  color-scheme:dark;
+  /* base — deeper, more cinematic */
+  --bg:#0a090f;
+  --surface:#12101a;
+  --surface-2:#1a1724;
+  --raised:#221e2e;
+  --text:#f5f2fa;
+  --muted:#a8a0b8;
+  --line:#2a2535;
+  --line-strong:#3d3648;
+  --control-line:#4a4356;
+  /* accent ramp */
+  --accent:#9d6bff;
+  --accent-hover:#b388ff;
+  --accent-press:#8a55e6;
+  --accent-soft:rgba(157,107,255,.14);
+  --accent-ring:rgba(157,107,255,.35);
+  --link:#c9a8ff;
+  --focus:#d4b8ff;
+  /* geometry + depth */
+  --radius-sm:8px;
+  --radius:12px;
+  --radius-lg:16px;
+  --shadow-3:0 24px 70px rgba(0,0,0,.6);
+  --ease:cubic-bezier(.2,.7,.3,1);
+}
+
+/* --- typography --------------------------------------------------- */
+body{
+  font-family:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,
+              "Segoe UI Variable Text","Segoe UI",sans-serif;
+  font-feature-settings:"cv02","cv03","cv04","cv11";
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  background:
+    radial-gradient(1200px 620px at 82% -12%,rgba(157,107,255,.09),transparent 62%),
+    radial-gradient(900px 500px at 0% 110%,rgba(124,58,237,.07),transparent 60%),
+    var(--bg);
+}
+
+/* --- top bar: glass instead of flat scrim ------------------------- */
+.topbar{
+  background:rgba(10,9,15,.72);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  backdrop-filter:blur(18px) saturate(1.5);
+  border-bottom:1px solid var(--line);
+}
+.brand-mark{
+  background:linear-gradient(150deg,#b388ff 0%,#7c3aed 100%);
+  color:#0b0713;
+  border-radius:7px;
+  box-shadow:0 4px 16px rgba(157,107,255,.38);
+}
+.brand-dot,.section-dot{color:var(--accent)}
+.nav.active::after{background:var(--accent);border-radius:2px}
+
+/* --- buttons ------------------------------------------------------ */
+button{
+  border-radius:var(--radius-sm);
+  transition:background-color .18s var(--ease),border-color .18s var(--ease),
+             color .18s var(--ease),transform .18s var(--ease),
+             box-shadow .18s var(--ease);
+}
+button:active:not(:disabled){transform:translateY(1px)}
+
+.primary{
+  background:linear-gradient(180deg,#a875ff 0%,#8a55e6 100%);
+  border-color:rgba(255,255,255,.12);
+  color:#12071f;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),
+             0 6px 18px rgba(157,107,255,.28);
+}
+.primary:hover:not(:disabled){
+  background:linear-gradient(180deg,#bb92ff 0%,#9d6bff 100%);
+  border-color:rgba(255,255,255,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),
+             0 8px 26px rgba(157,107,255,.42);
+}
+.primary:active:not(:disabled){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),
+             0 2px 8px rgba(157,107,255,.32);
+}
+
+.secondary{
+  background:var(--surface-2);
+  border-color:var(--line-strong);
+  color:var(--text);
+}
+.secondary:hover:not(:disabled){
+  background:var(--raised);
+  border-color:var(--accent);
+  color:#fff;
+}
+.hero-actions .secondary{
+  background:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.24);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+}
+.hero-actions .secondary:hover:not(:disabled){
+  background:rgba(255,255,255,.12);
+  border-color:var(--accent-hover);
+}
+.settings-button{border-color:var(--line-strong);color:var(--text)}
+
+/* --- inputs: ring on focus, no outline jump ----------------------- */
+input,select{
+  background:var(--surface);
+  border-color:var(--control-line);
+  border-radius:var(--radius-sm);
+  transition:border-color .18s var(--ease),box-shadow .18s var(--ease),
+             background-color .18s var(--ease);
+}
+input:hover:not(:focus),select:hover:not(:focus){border-color:#5d5568}
+input:focus-visible,select:focus-visible{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-ring);
+}
+.search-field input,form select{background:var(--surface);border-color:var(--control-line)}
+.search-field>.search-icon{color:var(--muted)}
+
+/* --- poster grid: lift the whole card, not just the image --------- */
+.card{transition:transform .25s var(--ease)}
+.poster-button{
+  border-radius:var(--radius);
+  border:1px solid var(--line-strong);
+  background:var(--surface-2);
+  transition:box-shadow .25s var(--ease),border-color .25s var(--ease);
+}
+.poster-button img{transition:transform .35s var(--ease)}
+.poster-button::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(0deg,rgba(10,9,15,.6) 0%,transparent 46%);
+  transition:opacity .25s var(--ease);
+}
+.card:hover{transform:translateY(-4px)}
+.card:hover .poster-button{
+  border-color:var(--accent);
+  box-shadow:var(--shadow-3),0 0 0 1px var(--accent),0 0 30px var(--accent-soft);
+}
+.card:hover .poster-button::after{opacity:1}
+.card:hover .poster-button img{transform:scale(1.05)}
+.card-title:hover:not(:disabled){color:var(--accent-hover)}
+
+/* grid density — desktop only, so the mobile 2-col rule survives */
+@media(min-width:701px){
+  .results{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:32px 22px}
+  .poster-row .card{flex:0 0 178px}
+}
+
+/* --- dialogs: deep glass ----------------------------------------- */
+dialog{
+  background:linear-gradient(180deg,#1a1622 0%,#141019 100%);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-3),inset 0 0 0 1px rgba(255,255,255,.04);
+}
+dialog::backdrop{
+  background:rgba(5,3,8,.78);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.audio-panel,.resume-panel,.creator-credit{
+  background:linear-gradient(180deg,#281c38 0%,#211730 100%);
+  border-color:#5f4480;
+  border-radius:var(--radius-sm);
+}
+.credit-grid li{background:var(--surface-2);border-color:var(--line)}
+
+/* --- misc surfaces ----------------------------------------------- */
+.empty{
+  border-color:var(--line);
+  border-style:dashed;
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+}
+.empty-tags span{background:var(--raised);color:#d6c8e6;border-radius:6px}
+.status{border-color:#5f4480;background:#241a33;border-radius:var(--radius-sm)}
+.watch-card progress{background:#38303f}
+.watch-card progress::-webkit-progress-value{background:var(--accent)}
+.watch-card progress::-moz-progress-bar{background:var(--accent)}
+.watch-position{color:#cfb8ec}
+
+/* --- scrollbars --------------------------------------------------- */
+*{scrollbar-color:#4a3f5c transparent;scrollbar-width:thin}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{
+  background:#3a3346;border-radius:8px;
+  border:3px solid transparent;background-clip:content-box;
+}
+::-webkit-scrollbar-thumb:hover{background:#4f4560;background-clip:content-box}
+
+/* --- detail-loading skeleton ------------------------------------- */
+#detail-loading{
+  position:relative;overflow:hidden;height:320px;padding:0;
+  color:transparent;border-radius:var(--radius);background:var(--surface-2);
+}
+#detail-loading::before{
+  content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);
+  animation:yoru-shimmer 1.4s var(--ease) infinite;
+}
+
+/* --- skeleton utility (opt-in: add class="skeleton") -------------- */
+.skeleton{
+  position:relative;overflow:hidden;
+  background:var(--surface-2);
+  border-radius:var(--radius-sm);
+  color:transparent !important;
+}
+.skeleton::after{
+  content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);
+  animation:yoru-shimmer 1.4s var(--ease) infinite;
+}
+@keyframes yoru-shimmer{100%{transform:translateX(100%)}}

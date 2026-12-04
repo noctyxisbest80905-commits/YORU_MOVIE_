@@ -84,7 +84,7 @@ src/
     ├── action.rs                  # Unified Action enum message bus
     ├── event.rs                   # Crossterm terminal input event listener & tick driver
     ├── state.rs                   # Centralized AppState & LRU memory caches
-    ├── commands.rs                # Slash command registry (/settings, /browse, /exit)
+    ├── commands.rs                # Slash command registry (/settings, /exit)
     ├── terminal.rs                # Terminal capability & graphics protocol detection
     ├── theme.rs                   # Theme registry (Catppuccin, TokyoNight, Nord, etc.)
     ├── text.rs                    # Grapheme-safe input buffer & Unicode measurement

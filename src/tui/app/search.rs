@@ -148,18 +148,6 @@ impl App {
                 self.action_sender.send(Action::ToggleHelp).ok();
                 Some(true)
             }
-            crate::tui::commands::SlashCommand::Browse => {
-                if current_mode == crate::tui::state::AppMode::Tv {
-                    self.state.notify(
-                        NotificationKind::Info,
-                        "TV Mode",
-                        format!("Available in Streaming Mode ({ctrl_s})."),
-                    );
-                } else {
-                    self.action_sender.send(Action::ShowBrowseMenu).ok();
-                }
-                Some(true)
-            }
             crate::tui::commands::SlashCommand::History => {
                 if current_mode == crate::tui::state::AppMode::Tv {
                     self.state.notify(

@@ -4,7 +4,6 @@ use crate::tui::state::AppState;
 pub enum SlashCommand {
     Settings,
     Config,
-    Browse,
     History,
     Favorites,
     Clear,
@@ -14,10 +13,9 @@ pub enum SlashCommand {
 }
 
 impl SlashCommand {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 8] = [
         Self::Settings,
         Self::Config,
-        Self::Browse,
         Self::History,
         Self::Favorites,
         Self::Clear,
@@ -29,7 +27,6 @@ impl SlashCommand {
         match self {
             Self::Settings => "/settings",
             Self::Config => "/config",
-            Self::Browse => "/browse",
             Self::History => "/history",
             Self::Favorites => "/favorites",
             Self::Clear => "/clear",
@@ -50,7 +47,6 @@ impl SlashCommand {
                     "Configure TV playlists or Addons"
                 }
             }
-            Self::Browse => "Curated, rated & most-watched views",
             Self::History => "Watch history",
             Self::Favorites => "Starred titles",
             Self::Clear => "Clear search results and return to landing",
@@ -67,7 +63,7 @@ impl SlashCommand {
                 state.is_tv_mode
                     || state.active_provider == crate::providers::models::ProviderKind::Addons
             }
-            Self::Browse | Self::History => state.streaming_enabled && !state.is_tv_mode,
+            Self::History => state.streaming_enabled && !state.is_tv_mode,
             Self::Favorites => state.favorites_available(),
             Self::List => state.tv_enabled && state.is_tv_mode,
             Self::Clear | Self::Help | Self::Exit => true,
@@ -100,7 +96,6 @@ impl SlashCommand {
         match trimmed {
             "/settings" => Some(Self::Settings.description(state)),
             "/config" => Some(Self::Config.description(state)),
-            "/browse" => Some(Self::Browse.description(state)),
             "/history" => Some(Self::History.description(state)),
             "/favorites" => Some(Self::Favorites.description(state)),
             "/clear" => Some(Self::Clear.description(state)),
@@ -123,7 +118,6 @@ impl SlashCommand {
         match command_name.to_ascii_lowercase().as_str() {
             "/settings" => Some(Self::Settings),
             "/config" => Some(Self::Config),
-            "/browse" => Some(Self::Browse),
             "/history" => Some(Self::History),
             "/favorites" => Some(Self::Favorites),
             "/clear" => Some(Self::Clear),
@@ -147,7 +141,6 @@ mod tests {
             suggestions,
             vec![
                 "/settings".to_string(),
-                "/browse".to_string(),
                 "/history".to_string(),
                 "/favorites".to_string(),
                 "/clear".to_string(),
@@ -219,7 +212,7 @@ mod tests {
     #[test]
     fn test_core_commands_and_aliases_parse() {
         let state = AppState::default();
-        assert_eq!(SlashCommand::ALL.len(), 9);
+        assert_eq!(SlashCommand::ALL.len(), 8);
         assert_eq!(SlashCommand::parse("/exit"), Some(SlashCommand::Exit));
         assert_eq!(SlashCommand::parse("/quit"), Some(SlashCommand::Exit));
         assert_eq!(SlashCommand::parse("/q"), Some(SlashCommand::Exit));
@@ -245,7 +238,7 @@ mod tests {
         assert_eq!(SlashCommand::parse("/preferences"), None);
         assert_eq!(SlashCommand::parse("/options"), None);
         assert_eq!(SlashCommand::parse("/list"), Some(SlashCommand::List));
-        assert_eq!(SlashCommand::parse("/browse"), Some(SlashCommand::Browse));
+        assert_eq!(SlashCommand::parse("/browse"), None);
         assert_eq!(SlashCommand::parse("/history"), Some(SlashCommand::History));
         assert_eq!(
             SlashCommand::parse("/favorites"),
@@ -305,10 +298,7 @@ mod tests {
             SlashCommand::description_for("/?", &state),
             Some("Open interactive keybinding help menu")
         );
-        assert_eq!(
-            SlashCommand::description_for("/browse", &state),
-            Some("Curated, rated & most-watched views")
-        );
+        assert_eq!(SlashCommand::description_for("/browse", &state), None);
         assert_eq!(SlashCommand::description_for("/fav", &state), None);
         assert_eq!(SlashCommand::description_for("/download-dir", &state), None);
         assert_eq!(SlashCommand::description_for("/toggle-tv", &state), None);

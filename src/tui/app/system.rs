@@ -53,15 +53,10 @@ impl App {
                                     .map(|c| c.name.clone())
                                     .collect();
                                 self.state.dirty = true;
-                            } else if query_trimmed.starts_with('/') {
-                                // Slash-command completion is local; movie-title suggestions are disabled.
+                            } else {
                                 self.action_sender
                                     .send(Action::Suggest(query_trimmed.to_string()))
                                     .ok();
-                            } else {
-                                self.state.search_suggestions.clear();
-                                self.state.suggest_index = None;
-                                self.state.dirty = true;
                             }
                         } else {
                             self.state.search_suggestions.clear();
@@ -273,6 +268,7 @@ impl App {
                 self.state.stream_pool.clear();
                 self.state.image_cache.clear();
                 self.state.preview_cache.clear();
+                self.state.suggest_cache.clear();
                 self.state.homepage_cache.clear();
                 if self.state.is_tv_mode {
                     self.state.tv_channels.clear();
@@ -645,30 +641,7 @@ impl App {
             }
 
             Action::ShowBrowseMenu => {
-                let current_mode = self.state.mode();
-                if current_mode == crate::tui::state::AppMode::Tv {
-                    let ctrl_s = crate::tui::text::CTRL_S_STR;
-                    self.state.notify(
-                        NotificationKind::Info,
-                        "TV Mode",
-                        format!("Command /browse is available in Streaming Mode ({ctrl_s})."),
-                    );
-                } else if current_mode == crate::tui::state::AppMode::Streaming
-                    && !matches!(
-                        self.state.active_provider,
-                        crate::providers::models::ProviderKind::MovieBox
-                            | crate::providers::models::ProviderKind::Addons
-                    )
-                {
-                    self.state.set_status_long(
-                        "Browse is available only with the MovieBox or Addons provider.",
-                    );
-                } else {
-                    self.reset_transient_overlays();
-                    self.state.show_browse_popup = true;
-                    self.state.browse_list_state.select(Some(0));
-                    self.state.input_mode = crate::tui::state::InputMode::Normal;
-                }
+                self.state.set_status_long("Browse recommendations have been removed. Search for a title instead.");
             }
 
             Action::SelectTheme(theme_name) => {

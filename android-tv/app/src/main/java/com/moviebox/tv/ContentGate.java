@@ -36,18 +36,13 @@ final class ContentGate {
   List<Future<Integer>> results=checks.invokeAll(tasks,30,TimeUnit.SECONDS);Set<Integer> allowed=new HashSet<>();for(Future<Integer> f:results)if(!f.isCancelled())try{int i=f.get();if(i>=0)allowed.add(i);}catch(Exception ignored){}
   JSONArray clean=new JSONArray();for(int i=0;i<items.length();i++)if(allowed.contains(i))clean.put(items.getJSONObject(i));return local(clean);
  }
- private static JSONArray featuredSubset(JSONArray values,String query)throws Exception{
-  Set<String> names=new HashSet<>();for(String n:Arrays.asList("Bleach","Attack on Titan","Sword Art Online","Dragon Ball Z","One Piece","Naruto","Demon Slayer","Jujutsu Kaisen"))names.add(ContentSafety.normalize(n));
-  String q=ContentSafety.normalize(query);JSONArray out=new JSONArray();if(!names.contains(q))return out;
-  for(int i=0;i<values.length()&&out.length()<4;i++){JSONObject v=values.optJSONObject(i);if(v==null)continue;String title=ContentSafety.normalize(v.optString("title"));if(q.equals(ContentSafety.normalize("One Piece"))&&(v.optString("year").equals("2023")||title.contains("netflix")))continue;if(title.equals(q)||title.startsWith(q+" "))out.put(v);}return out;
- }
  private static String releaseKey(JSONObject v){StringBuilder b=new StringBuilder();for(String k:Arrays.asList("provider","resource_id","filename","quality"))b.append(v.optString(k)).append('\n');return b.toString();}
  JSONObject request(String action,JSONObject input)throws Exception{
-  JSONObject p=new JSONObject(input.toString());if(action.equals("search")&&(ContentSafety.blockedText(p.optString("query"))||ContentSafety.contains(p.optString("query"),"harem")))throw new ContentSafety.Blocked();if(action.equals("details"))return ok(details(p));
+  JSONObject p=new JSONObject(input.toString());if(action.equals("home"))throw new IllegalArgumentException("Homepage discovery has been removed.");if(action.equals("search")&&(ContentSafety.blockedText(p.optString("query"))||ContentSafety.contains(p.optString("query"),"harem")))throw new ContentSafety.Blocked();if(action.equals("details"))return ok(details(p));
   if(action.equals("play")){guard(p.optJSONObject("item"));guard(p.optJSONObject("release"));JSONObject ctx=p.optJSONObject("context");if(ctx==null)throw new IllegalArgumentException(ContentSafety.UNVERIFIED);details(ctx);JSONObject approved=request("releases",ctx);JSONArray releases=approved.optBoolean("ok")?approved.optJSONArray("data"):null;JSONObject incoming=p.optJSONObject("release"),match=null;if(releases!=null&&incoming!=null)for(int i=0;i<releases.length();i++){JSONObject release=releases.getJSONObject(i);if(releaseKey(release).equals(releaseKey(incoming))){match=release;break;}}if(match==null)throw new IllegalArgumentException(ContentSafety.UNVERIFIED);p.put("release",match);input.put("release",match);return backend.request("resolve",p);}
   if(action.equals("releases")||action.equals("subtitles"))details(p);
   JSONObject response=backend.request(action,p);if(!response.optBoolean("ok"))return response;
-  if(response.optJSONArray("data")!=null){JSONArray values=response.getJSONArray("data");if(action.equals("home")||action.equals("search")){if(action.equals("search")&&p.optBoolean("featured_anime",false))values=featuredSubset(values,p.optString("query"));return ok(catalog(values,action.equals("search")&&(p.optBoolean("anime_context",false)||p.optString("query").toLowerCase(Locale.ROOT).contains("anime")||p.optString("query").toLowerCase(Locale.ROOT).contains("animation"))));}if(action.equals("releases"))return ok(local(values));}
+  if(response.optJSONArray("data")!=null){JSONArray values=response.getJSONArray("data");if(action.equals("search")){return ok(catalog(values,p.optBoolean("anime_context",false)||p.optString("query").toLowerCase(Locale.ROOT).contains("anime")||p.optString("query").toLowerCase(Locale.ROOT).contains("animation")));}if(action.equals("releases"))return ok(local(values));}
   return response;
  }
 }

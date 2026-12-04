@@ -214,16 +214,6 @@ async fn dispatch(action: &str, p: &Value) -> Result<Value, String> {
             .filter(|p| ProviderKind::ENABLED.contains(p))
             .ok_or("Unsupported provider")?;
         match action {
-            "home" => {
-                if provider != ProviderKind::MovieBox {
-                    return Err(
-                        "Discovery feed uses MovieBox. Search is available for other providers."
-                            .into(),
-                    );
-                }
-                let (items, _) = service.homepage("2", number(p, "page", 1).max(1)).await?;
-                Ok(json!(items))
-            }
             "search" => {
                 let query = text(p, "query")?;
                 let items = service

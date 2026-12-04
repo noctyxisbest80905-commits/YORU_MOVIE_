@@ -46,7 +46,7 @@ credits Obscura, configured providers, mirrors, upstream contributors and runtim
   guarantee that a stream contains a language. Your player's Audio menu remains
   available for inspection/selection of actual embedded tracks.
 - Preferred audio and preferred quality in Settings only apply when offered.
-- MovieBox supplies the discovery feed; other providers are available through search.
+- Media is found through explicit search across the available providers.
 - The cinematic welcome artwork is generated; title posters are fetched from the
   provider. No films, audio tracks, or media downloads are bundled in the update.
 

@@ -776,135 +776,6 @@ pub(crate) fn render_landing_deck(frame: &mut Frame, area: Rect, state: &AppStat
     }
 }
 
-pub(crate) fn render_discover_landing(
-    frame: &mut Frame,
-    area: Rect,
-    state: &AppState,
-    theme: &Theme,
-) {
-    if area.height < 3 || area.width < 20 {
-        return;
-    }
-
-    let presets = if state.active_provider == crate::providers::models::ProviderKind::Addons {
-        [
-            ("Top Movies", "Cinemeta Curated Catalog"),
-            ("Top Series", "Popular & Episodic TV"),
-            ("Addon Catalogs", "Installed Community Manifests"),
-            ("Community Streams", "Multi-Source Aggregated Feeds"),
-        ]
-    } else {
-        [
-            ("Trending Now", "Popular & In-Theaters"),
-            ("Top Rated Series", "Critically Acclaimed TV"),
-            ("Latest Releases", "Recent 4K & HD Additions"),
-            ("Most Watched", "Community Favorites"),
-        ]
-    };
-
-    let card_width = search_deck_width(area, state, true);
-    let row_count = presets.len() as u16;
-    let content_height = (row_count + 2).min(area.height);
-
-    let card_area = Rect {
-        x: area.x + area.width.saturating_sub(card_width) / 2,
-        y: area.y,
-        width: card_width,
-        height: content_height,
-    };
-    let modal_active = state.has_active_modal();
-    let (bar, compass) = if state.basic_terminal {
-        ("-", "*")
-    } else {
-        ("─", "✦")
-    };
-    let block = Block::default()
-        .title(format!("{bar} {compass}  Discover Categories "))
-        .title(
-            Line::from(vec![Span::styled(
-                "[ /browse ] ",
-                if modal_active {
-                    theme.muted
-                } else {
-                    theme.accent.add_modifier(Modifier::BOLD)
-                },
-            )])
-            .alignment(Alignment::Right),
-        )
-        .title_style(if modal_active {
-            theme.muted
-        } else {
-            theme.subtext1
-        })
-        .borders(Borders::ALL)
-        .border_type(crate::tui::overlay::border_type(state.basic_terminal))
-        .border_style(if modal_active {
-            theme.muted
-        } else {
-            theme.surface1
-        });
-
-    frame.render_widget(block, card_area);
-
-    let inner_area = card_area.inner(Margin {
-        vertical: 1,
-        horizontal: 1,
-    });
-    if inner_area.height == 0 || inner_area.width == 0 {
-        return;
-    }
-
-    for (curr_y, (title, desc)) in (inner_area.y..inner_area.bottom()).zip(presets) {
-        let pointer = if state.basic_terminal { " - " } else { " · " };
-        let pointer_w = crate::tui::text::width(pointer);
-        let title_w = crate::tui::text::width(title);
-        let margins_len = 2 + pointer_w + 1;
-        let max_desc_w = (inner_area.width as usize).saturating_sub(title_w + margins_len + 1);
-        let display_desc = if max_desc_w >= 4 && crate::tui::text::width(desc) > max_desc_w {
-            crate::tui::text::truncate_width(desc, max_desc_w)
-        } else if max_desc_w < 4 {
-            std::borrow::Cow::Borrowed("")
-        } else {
-            std::borrow::Cow::Borrowed(desc)
-        };
-        let tag_len = crate::tui::text::width(&display_desc);
-        let pad_len = (inner_area.width as usize).saturating_sub(margins_len + title_w + tag_len);
-
-        let pointer_style = if modal_active {
-            theme.muted
-        } else {
-            theme.accent
-        };
-        let title_style = if modal_active {
-            theme.muted
-        } else {
-            theme.text.add_modifier(Modifier::BOLD)
-        };
-        let desc_style = if modal_active {
-            theme.muted
-        } else {
-            theme.text_dim
-        };
-
-        let line = Line::from(vec![
-            Span::raw("  "),
-            Span::styled(pointer, pointer_style),
-            Span::styled(title, title_style),
-            Span::raw(" ".repeat(pad_len)),
-            Span::styled(display_desc, desc_style),
-            Span::raw(" "),
-        ]);
-
-        let row_area = Rect {
-            x: inner_area.x,
-            y: curr_y,
-            width: inner_area.width,
-            height: 1,
-        };
-        frame.render_widget(Paragraph::new(line), row_area);
-    }
-}
-
 pub(crate) fn dynamic_search_placeholder(state: &AppState) -> &'static str {
     if state.is_tv_mode {
         "Search live TV channels…"
@@ -1471,9 +1342,6 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &mut AppState, theme: &Theme) 
             render_search_bar(frame, search_card_area, state, theme, view, true);
         }
         search_bar_area = search_card_area;
-        let suggestions_open =
-            state.input_mode == InputMode::Editing && !state.search_suggestions.is_empty();
-
         if state.landing_deck_visible()
             && !state.tv_config_popup
             && !state.addon_manager_popup
@@ -1481,15 +1349,6 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &mut AppState, theme: &Theme) 
             && !state.show_settings_popup
         {
             render_landing_deck(frame, vertical_chunks[rows.favorites], state, theme);
-        } else if !state.is_tv_mode
-            && !state.tv_config_popup
-            && !state.addon_manager_popup
-            && !suggestions_open
-            && !update_active
-            && !state.show_settings_popup
-            && area.height >= 26
-        {
-            render_discover_landing(frame, vertical_chunks[rows.favorites], state, theme);
         }
         let bar_spans = home_bottom_bar_spans(state, theme, area.width, modal_active);
         let bottom_bar_area = vertical_chunks[rows.mode_row];
@@ -2945,11 +2804,9 @@ mod tests {
             rendered.push('\n');
         }
 
-        assert!(rendered.contains("Discover Categories"));
-        assert!(rendered.contains("[ /browse ]"));
-        assert!(rendered.contains("Trending Now"));
-        assert!(rendered.contains("Popular & In-Theaters"));
-        assert!(!rendered.contains("/browse ·"));
+        assert!(!rendered.contains("Discover Categories"));
+        assert!(!rendered.contains("[ /browse ]"));
+        assert!(!rendered.contains("Trending Now"));
         assert!(!rendered.contains("Top Movies"));
     }
 
@@ -2983,11 +2840,10 @@ mod tests {
             rendered.push('\n');
         }
 
-        assert!(rendered.contains("Discover Categories"));
-        assert!(rendered.contains("[ /browse ]"));
-        assert!(rendered.contains("Top Movies"));
-        assert!(rendered.contains("Cinemeta Curated Catalog"));
-        assert!(!rendered.contains("/browse ·"));
+        assert!(!rendered.contains("Discover Categories"));
+        assert!(!rendered.contains("[ /browse ]"));
+        assert!(!rendered.contains("Top Movies"));
+        assert!(!rendered.contains("Cinemeta Curated Catalog"));
         assert!(!rendered.contains("Trending Now"));
     }
 

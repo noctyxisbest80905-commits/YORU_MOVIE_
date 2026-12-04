@@ -93,7 +93,6 @@ Type `/` in the search bar on the Home screen to trigger slash commands:
 | :--- | :--- | :--- |
 | **`/settings`** | All | Open Settings Hub |
 | **`/config`** | Contextual | Open TV Playlist Manager (TV mode) or Addon Manager (Addons provider) |
-| **`/browse`** | Streaming | Browse curated views (Trending, Popular, Addon catalogs) |
 | **`/history`** | Streaming | View watch history and resume playback |
 | **`/favorites`** | Streaming | View starred titles |
 | **`/list`** | TV Mode | View all loaded live TV channels |

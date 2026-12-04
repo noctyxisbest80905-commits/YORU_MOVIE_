@@ -529,7 +529,7 @@ async fn test_esc_key_cancels_unsubmitted_search_query() {
 }
 
 #[tokio::test]
-async fn test_tab_key_completes_visible_suggestions() {
+async fn test_tab_key_completes_regular_search_suggestions() {
     let mut app = App::new();
     app.state_mut().input_mode = InputMode::Editing;
     app.state_mut().search_query.set_content("inter");
@@ -543,18 +543,6 @@ async fn test_tab_key_completes_visible_suggestions() {
     app.handle_action(Action::Key(tab_key)).await;
 
     assert_eq!(app.state().search_query, "Interstellar");
-}
-
-#[tokio::test]
-async fn test_movie_title_suggestions_are_disabled() {
-    let mut app = App::new();
-    app.state_mut().input_mode = InputMode::Editing;
-    app.state_mut().search_query.set_content("inter");
-
-    app.handle_action(Action::Suggest("inter".to_string()))
-        .await;
-
-    assert!(app.state().search_suggestions.is_empty());
 }
 
 #[tokio::test]
@@ -1124,7 +1112,7 @@ async fn test_home_deck_tab_switching() {
 }
 
 #[tokio::test]
-async fn test_browse_suggestions_dimmed_when_modal_active() {
+async fn test_home_landing_hides_browse_suggestions() {
     let mut app = App::new();
     app.state_mut().active_screen = Screen::Home;
     app.state_mut().input_mode = InputMode::Normal;
@@ -1142,19 +1130,18 @@ async fn test_browse_suggestions_dimmed_when_modal_active() {
     terminal.draw(|frame| app.draw(frame)).unwrap();
     let buffer_modal = terminal.backend().buffer().clone();
 
-    let cell_normal = buffer_normal
-        .content()
-        .iter()
-        .find(|c| c.symbol() == "T")
-        .expect("Trending Now should be rendered in normal mode");
-
-    let cell_modal = buffer_modal
-        .content()
-        .iter()
-        .find(|c| c.symbol() == "T")
-        .expect("Trending Now should be rendered when modal is active");
-
-    assert_ne!(cell_normal.style().fg, cell_modal.style().fg);
+    let rendered_normal = (0..30)
+        .map(|y| (0..90).map(|x| buffer_normal[(x, y)].symbol()).collect::<String>())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let rendered_modal = (0..30)
+        .map(|y| (0..90).map(|x| buffer_modal[(x, y)].symbol()).collect::<String>())
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(!rendered_normal.contains("Discover Categories"));
+    assert!(!rendered_normal.contains("Trending Now"));
+    assert!(!rendered_modal.contains("Discover Categories"));
+    assert!(!rendered_modal.contains("Trending Now"));
 }
 
 #[tokio::test]

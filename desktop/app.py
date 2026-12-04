@@ -14,7 +14,7 @@ from watch_history import History, atomic_json, media_hash, track_vlc
 from content_gate import ContentGate
 
 ROOT = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
-ALLOWED = {'players', 'home', 'search', 'details', 'releases', 'subtitles', 'play'}
+ALLOWED = {'players', 'search', 'details', 'releases', 'subtitles', 'play'}
 
 
 def data_directory() -> Path:

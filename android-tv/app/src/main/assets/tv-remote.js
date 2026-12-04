@@ -6,8 +6,8 @@
  function focus(el){if(!visible(el))return;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}
  function openSearch(){document.body.classList.add('tv-search-open');focus(document.getElementById('query'));}
  document.getElementById('tv-search').onclick=openSearch;
- document.getElementById('hero-play').addEventListener('click',()=>{if(!state.heroItem)openSearch();});
- document.getElementById('nav-search').onclick=()=>{state.query='';document.getElementById('query').value='';document.body.classList.remove('tv-search-open');setMode();updateHero(state.homeItems[0]||null);};
+ document.getElementById('hero-play').addEventListener('click',openSearch);
+ document.getElementById('nav-search').onclick=()=>{state.query='';document.getElementById('query').value='';document.body.classList.remove('tv-search-open');setMode();};
  document.addEventListener('focusin',event=>{if(visible(event.target))event.target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});});
  document.addEventListener('keydown',event=>{
   const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};const direction=directions[event.key];if(!direction)return;
@@ -31,7 +31,6 @@
   if(document.body.classList.contains('tv-search-open')){document.body.classList.remove('tv-search-open');document.activeElement?.blur();focus(document.getElementById('tv-search'));return true;}
   if(state.mode==='favorites'||state.filter!=='all'||state.query){document.getElementById('brand-home').click();focus(document.getElementById('nav-search'));return true;}return false;
  };
- new MutationObserver(()=>{document.body.classList.toggle('tv-home-feed',!document.getElementById('home-rows').hidden);if(document.activeElement===document.body||!visible(document.activeElement)){const dialog=document.querySelector('dialog[open]');focus(dialog?controls()[0]:document.getElementById('nav-search'));}}).observe(document.body,{childList:true,subtree:true});
- document.body.classList.toggle('tv-home-feed',!document.getElementById('home-rows').hidden);
+ new MutationObserver(()=>{if(document.activeElement===document.body||!visible(document.activeElement)){const dialog=document.querySelector('dialog[open]');focus(dialog?controls()[0]:document.getElementById('nav-search'));}}).observe(document.body,{childList:true,subtree:true});
  window.tvInitialFocus();
 })();

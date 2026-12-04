@@ -59,6 +59,15 @@ impl MovieBoxService {
         }
     }
 
+    pub async fn suggest(&self, query: &str) -> Result<Vec<String>, String> {
+        let payload = self
+            .client
+            .suggest(query)
+            .await
+            .map_err(|e| e.to_string())?;
+        Ok(crate::providers::moviebox::adapt::moviebox_suggest_json_to_strings(&payload))
+    }
+
     pub async fn search_typed(
         &self,
         provider: ProviderKind,

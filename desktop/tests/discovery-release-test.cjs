@@ -7,7 +7,7 @@ const {chromium}=require('playwright'), path=require('path'), assert=require('as
    let settings={player:mobile?'android':'mpv',audio_language:'',quality:'auto',hide_cam:false};window.homeCalls=0;window.failHome=false;
    const item={id:{provider:'moviebox',value:'fixture'},title:'Fixture Movie',year:'2026',media_type:'movie',poster_url:null};
    function dispatch(action,p={}){
-    let data=[];if(action==='home'){window.homeCalls++;if(window.failHome)return {ok:false,error:'offline'};data=[item];}
+    let data=[];if(action==='search')data=[item];
     if(action==='players')data=[{id:mobile?'android':'mpv',label:'Player'}];
     if(action==='settings')data=settings;if(action==='save_settings'){settings={...settings,...p};data=settings;}
     if(action==='details')data={...item,description:'Fixture',genres:[],dubs:[],seasons:[]};
@@ -18,14 +18,13 @@ const {chromium}=require('playwright'), path=require('path'), assert=require('as
    else window.pywebview={api:{dispatch:async(a,p)=>dispatch(a,p)}};
   },{mobile:platform==='mobile'});
   const html=platform==='mobile'?'../../android-mobile/app/src/main/assets/index.html':'../web/index.html';await page.goto('file://'+path.resolve(__dirname,html));
-  await page.waitForFunction(()=>window.homeCalls===1&&!document.querySelector('#refresh-home').disabled);assert.match(await page.locator('#home-checked').textContent(),/Checked on this device/);
-  await page.locator('#refresh-home').click();await page.waitForFunction(()=>window.homeCalls===2&&!document.querySelector('#refresh-home').disabled);
-  await page.evaluate(()=>window.failHome=true);await page.locator('#refresh-home').click();await page.waitForFunction(()=>window.homeCalls===3&&!document.querySelector('#refresh-home').disabled);assert.match(await page.locator('#home-checked').textContent(),/Refresh failed/);
+  assert.strictEqual(await page.locator('#results-title').textContent(),'Search for a title.');assert.strictEqual(await page.evaluate(()=>window.homeCalls),0);
+  if(platform==='mobile')await page.locator('#hero-play').click();await page.locator('#query').fill('Fixture Movie');await page.locator('#search-button').click();await page.waitForFunction(()=>document.querySelectorAll('#results .card').length===1);assert.strictEqual(await page.evaluate(()=>window.homeCalls),0);
   await page.locator('#settings-button').click();await page.locator('#hide-cam').check();await page.locator('#save-settings').click();await page.locator('#settings-status').filter({hasText:'Preferences saved'}).waitFor();await page.locator('#close-settings').click();
-  await page.locator('#hero-play').click();await page.waitForFunction(()=>document.getElementById('release').options.length===2&&!document.getElementById('play').disabled);
+  await page.locator('#results .poster-button').first().click();await page.waitForFunction(()=>document.getElementById('release').options.length===2&&!document.getElementById('play').disabled);
   const labels=await page.locator('#release option').allTextContents();assert(!labels.some(x=>x.includes('CAM')));assert(labels.some(x=>x.includes('2.00 GiB')));assert(labels.some(x=>x.includes('Unknown')));
-  await page.locator('#close-details').click();await page.locator('#settings-button').click();assert(await page.locator('#hide-cam').isChecked());await page.locator('#hide-cam').uncheck();await page.locator('#save-settings').click();await page.locator('#settings-status').filter({hasText:'Preferences saved'}).waitFor();await page.locator('#close-settings').click();await page.locator('#hero-play').click();await page.waitForFunction(()=>document.getElementById('release').options.length===3);assert.match((await page.locator('#release option').allTextContents()).join(),/CAM/);
-  assert.deepStrictEqual(errors,[]);await page.close();console.log(`PASS ${platform}: refresh, retained feed on failure, CAM preference, metadata labels (mock transport)`);
+  await page.locator('#close-details').click();await page.locator('#settings-button').click();assert(await page.locator('#hide-cam').isChecked());await page.locator('#hide-cam').uncheck();await page.locator('#save-settings').click();await page.locator('#settings-status').filter({hasText:'Preferences saved'}).waitFor();await page.locator('#close-settings').click();await page.locator('#results .poster-button').first().click();await page.waitForFunction(()=>document.getElementById('release').options.length===3);assert.match((await page.locator('#release option').allTextContents()).join(),/CAM/);
+  assert.deepStrictEqual(errors,[]);await page.close();console.log(`PASS ${platform}: search-only landing, no home API calls, CAM preference, metadata labels (mock transport)`);
  }
  await browser.close();process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1)});

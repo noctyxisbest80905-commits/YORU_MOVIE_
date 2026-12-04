@@ -33,8 +33,6 @@ async fn request(action: &str, p: &Value) -> Result<Value, String> {
     }
     let kind = provider(p)?;
     match action {
-        "home" => { if kind != ProviderKind::MovieBox { return Err("Discovery uses MovieBox; use search for other providers".into()); }
-            let (items, _) = service.homepage("2", number(p, "page", 1).max(1)).await?; Ok(json!(items)) }
         "search" => Ok(json!(service.search_typed(kind, field(p,"query")?, number(p,"page",1).max(1)).await.map_err(|e|e.user_message(kind))?)),
         "details" => Ok(json!(service.details_typed(kind, field(p,"id")?).await.map_err(|e|e.user_message(kind))?)),
         "releases" => {

@@ -38,13 +38,12 @@ class GateTests(unittest.TestCase):
         return {'item':{'id':{'provider':'moviebox','value':id},'title':'Innocent display name'},'context':{'provider':'moviebox','id':id,'season':0,'episode':0},'release':dict(self.release),'player':'vlc'}
     def test_search_screens_details_and_unknowns_fail_closed(self):
         r=self.gate.request('search',{'provider':'moviebox','query':'anime'});self.assertTrue(r['ok']);self.assertEqual([x['id']['value'] for x in r['data']],['safe'])
-    def test_featured_search_limits_candidates_and_excludes_obvious_live_action(self):
-        values=[{'title':'One Piece','year':'1999'}, {'title':'One Piece [netflix]','year':'2023'}, {'title':'One Piece [Hindi] S1-S2','year':'2023'}, {'title':'One Piece [Hindi]','year':'2024'}, {'title':'Unrelated'}]
-        result=self.gate.featured_subset(values,'One Piece')
-        self.assertEqual([x['title'] for x in result],['One Piece','One Piece [Hindi]'])
-        self.assertEqual(self.gate.featured_subset(values,'Unknown'),[])
 
-    def test_home_uses_same_gate(self):self.assertEqual([x['id']['value'] for x in self.gate.request('home',{})['data']],['safe'])
+    def test_home_discovery_is_disabled(self):
+        result=self.gate.request('home',{})
+        self.assertFalse(result['ok'])
+        self.assertEqual(self.calls,[])
+
     def test_explicit_query_never_calls_provider(self):self.assertFalse(self.gate.request('search',{'query':'hentai'})['ok']);self.assertEqual(self.calls,[])
     def test_harem_query_never_calls_provider(self):
         self.assertFalse(self.gate.request('search',{'query':'reverse harem anime'})['ok']);self.assertEqual(self.calls,[])

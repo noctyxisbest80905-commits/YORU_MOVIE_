@@ -222,6 +222,11 @@ pub fn moviebox_homepage_json_to_catalog(
     (items, metrics_map)
 }
 
+pub fn moviebox_suggest_json_to_strings(payload: &serde_json::Value) -> Vec<String> {
+    let items = moviebox_search_json_to_catalog(payload);
+    items.into_iter().map(|item| item.title).collect()
+}
+
 pub fn moviebox_details_json_to_media_details(
     payload: &serde_json::Value,
 ) -> Result<MediaDetails, ProviderError> {

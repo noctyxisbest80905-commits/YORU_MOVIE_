@@ -23,7 +23,6 @@ The envelope stores the expiration timestamp (`expires_at: u64`) alongside the s
 
 | Namespace | TTL | Description |
 | :--- | :--- | :--- |
-| `homepage` | 1 Hour | Trending, popular, and curated `/browse` feeds |
 | `search` | 24 Hours | Search query results per provider |
 | `details` | Dynamic (CloudFront TTL) | Subject details, cast, and signed streaming cookies (auto-adapts to upstream cookie expiration, min 1h, max 24h) |
 | `streams` | Dynamic (Cookie Expiration) | Direct streaming and DASH manifest URLs (auto-adapts to `CloudFront-Policy` and `Edge-Cache-Cookie` expiration timestamp `:t=`, min 1m, max 2h) |

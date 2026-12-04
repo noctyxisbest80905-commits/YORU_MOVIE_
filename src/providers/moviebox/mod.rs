@@ -242,6 +242,10 @@ impl MovieBoxClient {
             .await
     }
 
+    pub async fn suggest(&self, query: &str) -> Result<Value, ScraperError> {
+        self.search(query, 1).await
+    }
+
     pub async fn get_details(&self, subject_id: &str) -> Result<Value, ScraperError> {
         let path = format!(
             "/wefeed-mobile-bff/subject-api/get?subjectId={}",

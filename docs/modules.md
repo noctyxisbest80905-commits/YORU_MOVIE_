@@ -75,7 +75,7 @@ src/
     tv/              Live TV / IPTV provider (models + M3U parser).
 
   service.rs         MovieBoxService: unified multi-provider headless client &
-                     engine (suggest, search, details, homepage, resolutions,
+                     engine (suggest, search, details, resolutions,
                      captions, subtitle download, path resolution).
 
   updater/           GitHub release update check.
@@ -118,7 +118,7 @@ src/
                      handle_action dispatcher (thin routing table over action groups).
     search.rs        Search-mode command routing, search state setup, provider
                      search dispatch, poster prefetch helpers.
-    requests.rs      handle_requests: suggest/history/homepage/details/preview/
+    requests.rs      handle_requests: suggest/history/details/preview/
                      episode-streams/poster actions.
     playback.rs      handle_playback: play/subtitle/picker/launch/crash actions
                      + launch_player.

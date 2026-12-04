@@ -12,4 +12,4 @@
 
 .content-filter-notice{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.content-filter-notice h3{font-size:18px;line-height:1.4}.content-filter-notice .hint{line-height:1.6;margin-top:10px}
 
-.feed-refresh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}.feed-refresh[hidden]{display:none}.cam-preference{display:flex;align-items:center;gap:10px;margin-top:18px}.cam-preference input{width:20px;height:20px;min-height:0;accent-color:#e50914}
+cam-preference{display:flex;align-items:center;gap:10px;margin-top:18px}.cam-preference input{width:20px;height:20px;min-height:0;accent-color:#e50914}

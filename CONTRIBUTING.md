@@ -88,7 +88,7 @@ Examples:
 
 - `feat: add support for custom mpv arguments`
 - `fix: prevent panic when clipboard is unavailable`
-- `docs: document /browse categories`
+- `docs: update search and navigation guidance`
 - `refactor: extract stream resolution into helper`
 
 Common types: `feat`, `fix`, `refactor`, `docs`, `style`, `perf`, `chore`.
