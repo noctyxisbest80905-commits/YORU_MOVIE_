@@ -551,7 +551,8 @@ async fn test_movie_title_suggestions_are_disabled() {
     app.state_mut().input_mode = InputMode::Editing;
     app.state_mut().search_query.set_content("inter");
 
-    app.handle_action(Action::Suggest("inter".to_string())).await;
+    app.handle_action(Action::Suggest("inter".to_string()))
+        .await;
 
     assert!(app.state().search_suggestions.is_empty());
 }
