@@ -1131,11 +1131,19 @@ async fn test_home_landing_hides_browse_suggestions() {
     let buffer_modal = terminal.backend().buffer().clone();
 
     let rendered_normal = (0..30)
-        .map(|y| (0..90).map(|x| buffer_normal[(x, y)].symbol()).collect::<String>())
+        .map(|y| {
+            (0..90)
+                .map(|x| buffer_normal[(x, y)].symbol())
+                .collect::<String>()
+        })
         .collect::<Vec<_>>()
         .join("\n");
     let rendered_modal = (0..30)
-        .map(|y| (0..90).map(|x| buffer_modal[(x, y)].symbol()).collect::<String>())
+        .map(|y| {
+            (0..90)
+                .map(|x| buffer_modal[(x, y)].symbol())
+                .collect::<String>()
+        })
         .collect::<Vec<_>>()
         .join("\n");
     assert!(!rendered_normal.contains("Discover Categories"));

@@ -709,7 +709,7 @@ impl App {
                     }
                     return None;
                 }
-
+            }
 
             return None;
         }

@@ -88,7 +88,6 @@ pub fn build_help_columns(
         right.push(help_row("/list", "Browse all TV channels", theme));
     } else if state.active_provider == crate::providers::models::ProviderKind::Addons {
         right.push(help_row("/config", "Manage Stremio addon manifests", theme));
-    } else {
     }
     if !state.is_tv_mode {
         right.push(help_row("/history", "Watch history & resume", theme));
