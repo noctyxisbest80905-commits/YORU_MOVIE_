@@ -52,3 +52,18 @@ full names. Obvious 2023/Netflix live-action One Piece matches are omitted, but
 providers often omit genre metadata, so other adaptations can still appear. A
 provider can be unavailable or omit individual series. These app-side filters do
 not remove or alter any catalog on third-party provider servers.
+
+
+## Expanded explicit-title phrase coverage
+
+The shared policy additionally blocks common explicit title/description terms (including
+pornographic slang and explicit sexual-act wording) and the specific `Outdoor Romance`
+listing shown in the reported Android screenshot. The regression corpus covers the
+reported nurse and MILF titles and confirms that the non-explicit title `Sex Education`
+is not blocked merely because it contains the word "Sex".
+
+This remains metadata-based filtering. It cannot reliably classify a suggestive poster
+or an explicit video when the provider supplies an innocent title and omits adult flags,
+genres, descriptions, aliases, and other identifying metadata. Image-level screening
+is not implemented. Use a provider with trustworthy metadata and report missed listings
+so the local policy can be updated.

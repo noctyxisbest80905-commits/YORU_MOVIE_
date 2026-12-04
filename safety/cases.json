@@ -1125,5 +1125,45 @@
       ]
     },
     "blocked": true
+  },
+  {
+    "name": "block explicit title: nurse scenario",
+    "value": {
+      "title": "Young Nurse Fucked By Doctor"
+    },
+    "blocked": true
+  },
+  {
+    "name": "block explicit title: milf scenario",
+    "value": {
+      "title": "Milf Fucked By 18 Year Old Guy"
+    },
+    "blocked": true
+  },
+  {
+    "name": "block suggestive known title from screenshot",
+    "value": {
+      "title": "Outdoor Romance"
+    },
+    "blocked": true
+  },
+  {
+    "name": "block explicit phrase in synopsis",
+    "value": {
+      "title": "Neutral Drama",
+      "description": "Contains a graphic blowjob scene."
+    },
+    "blocked": true
+  },
+  {
+    "name": "allow non-explicit Sex Education title",
+    "value": {
+      "title": "Sex Education",
+      "genres": [
+        "Comedy",
+        "Drama"
+      ]
+    },
+    "blocked": false
   }
 ]

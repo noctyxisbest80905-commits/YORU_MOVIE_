@@ -49,4 +49,12 @@ public class ContentGateTest {
  @Test public void savedDubContextCannotBypassKnownBlock()throws Exception{try{gate.request("details",context("bad"));}catch(ContentSafety.Blocked expected){}assertEquals(0,gate.local(new JSONArray().put(new JSONObject().put("item",safe).put("context",context("bad")))).length());}
  @Test public void safeMetadataCached()throws Exception{gate.request("details",context("safe"));gate.request("details",context("safe"));assertEquals(1,Collections.frequency(calls,"details"));}
  @Test public void wrongDetailIdentityFailsClosed()throws Exception{try{gate.request("details",context("other"));fail();}catch(IllegalArgumentException expected){}}
+
+ @Test public void blocksExplicitSexualTitlesAndAllowsSexEducation()throws Exception{
+  assertTrue(ContentSafety.blocked(obj("{\"title\":\"Young Nurse Fucked By Doctor\"}")));
+  assertTrue(ContentSafety.blocked(obj("{\"title\":\"Milf Fucked By 18 Year Old Guy\"}")));
+  assertTrue(ContentSafety.blocked(obj("{\"title\":\"Outdoor Romance\"}")));
+  assertTrue(ContentSafety.blocked(obj("{\"title\":\"Neutral Drama\",\"description\":\"Contains a graphic blowjob scene.\"}")));
+  assertFalse(ContentSafety.blocked(obj("{\"title\":\"Sex Education\",\"genres\":[\"Comedy\",\"Drama\"]}")));
+ }
 }
