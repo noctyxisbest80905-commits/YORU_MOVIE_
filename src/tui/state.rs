@@ -163,7 +163,6 @@ pub struct AppState {
     pub last_search_edit: std::time::Instant,
     pub search_suggestions: Vec<String>,
     pub suggest_index: Option<usize>,
-    pub suggest_cache: lru::LruCache<String, Vec<String>>,
     pub homepage_cache: lru::LruCache<(String, usize), HomepageCacheData>,
     pub search_results: Vec<SearchResult>,
     pub search_error: Option<String>,
@@ -342,7 +341,6 @@ impl Default for AppState {
             last_search_edit: std::time::Instant::now(),
             search_suggestions: Vec::new(),
             suggest_index: None,
-            suggest_cache: lru::LruCache::new(cache_capacity(128)),
             homepage_cache: lru::LruCache::new(cache_capacity(32)),
             search_results: Vec::new(),
             search_error: None,
@@ -825,7 +823,6 @@ impl AppState {
         self.search_results.clear();
         self.search_error = None;
         self.search_suggestions.clear();
-        self.suggest_cache.clear();
         self.suggest_index = None;
         self.search_preview = None;
         self.preview_loading = false;

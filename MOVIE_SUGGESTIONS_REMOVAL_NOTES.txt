@@ -1,0 +1,19 @@
+Movie-title autocomplete removal
+================================
+
+Movie-title suggestions have been disabled in the Rust TUI.
+
+Preserved:
+- Normal movie search and search result handling.
+- Slash-command suggestions.
+- TV channel autocomplete.
+- Shared suggestion dropdown/navigation code used by slash commands and TV autocomplete.
+
+Removed:
+- Automatic MovieBox search requests made while typing only to populate movie suggestions.
+- MovieBox suggestion adapter/service/provider wrappers.
+- The movie-suggestion cache.
+
+Validation:
+- Source references to the removed MovieBox suggestion endpoint and cache were checked.
+- Rust build/tests could not be run in this environment because the Rust toolchain (cargo) is unavailable.

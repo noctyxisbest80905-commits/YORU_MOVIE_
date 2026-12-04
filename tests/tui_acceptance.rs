@@ -529,7 +529,7 @@ async fn test_esc_key_cancels_unsubmitted_search_query() {
 }
 
 #[tokio::test]
-async fn test_tab_key_completes_regular_search_suggestions() {
+async fn test_tab_key_completes_visible_suggestions() {
     let mut app = App::new();
     app.state_mut().input_mode = InputMode::Editing;
     app.state_mut().search_query.set_content("inter");
@@ -543,6 +543,17 @@ async fn test_tab_key_completes_regular_search_suggestions() {
     app.handle_action(Action::Key(tab_key)).await;
 
     assert_eq!(app.state().search_query, "Interstellar");
+}
+
+#[tokio::test]
+async fn test_movie_title_suggestions_are_disabled() {
+    let mut app = App::new();
+    app.state_mut().input_mode = InputMode::Editing;
+    app.state_mut().search_query.set_content("inter");
+
+    app.handle_action(Action::Suggest("inter".to_string())).await;
+
+    assert!(app.state().search_suggestions.is_empty());
 }
 
 #[tokio::test]

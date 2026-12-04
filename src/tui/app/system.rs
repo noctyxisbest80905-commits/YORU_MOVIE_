@@ -53,10 +53,15 @@ impl App {
                                     .map(|c| c.name.clone())
                                     .collect();
                                 self.state.dirty = true;
-                            } else {
+                            } else if query_trimmed.starts_with('/') {
+                                // Slash-command completion is local; movie-title suggestions are disabled.
                                 self.action_sender
                                     .send(Action::Suggest(query_trimmed.to_string()))
                                     .ok();
+                            } else {
+                                self.state.search_suggestions.clear();
+                                self.state.suggest_index = None;
+                                self.state.dirty = true;
                             }
                         } else {
                             self.state.search_suggestions.clear();
@@ -268,7 +273,6 @@ impl App {
                 self.state.stream_pool.clear();
                 self.state.image_cache.clear();
                 self.state.preview_cache.clear();
-                self.state.suggest_cache.clear();
                 self.state.homepage_cache.clear();
                 if self.state.is_tv_mode {
                     self.state.tv_channels.clear();

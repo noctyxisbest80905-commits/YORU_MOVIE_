@@ -9,54 +9,33 @@ impl App {
     pub(super) async fn handle_requests(&mut self, action: Action) -> Option<()> {
         match action {
             Action::Suggest(query) => {
+                if !query.starts_with('/') {
+                    self.state.search_suggestions.clear();
+                    self.state.suggest_index = None;
+                    return None;
+                }
+
                 self.state.active_suggest_request =
                     self.state.active_suggest_request.wrapping_add(1);
                 let request_id = self.state.active_suggest_request;
-                if query.starts_with('/') {
-                    let matching_commands =
-                        crate::tui::commands::SlashCommand::suggest(&self.state, &query);
-                    if !matching_commands.is_empty() {
-                        self.action_sender
-                            .send(Action::SuggestSuccess(request_id, query, matching_commands))
-                            .ok();
-                    }
-                    return None;
-                }
-
-                if self.state.is_tv_mode {
-                    return None;
-                }
-                if self.state.active_provider != ProviderKind::MovieBox {
-                    self.state.search_suggestions.clear();
-                    return None;
-                }
-                if let Some(cached) = self.state.suggest_cache.get(&query).cloned() {
+                let matching_commands =
+                    crate::tui::commands::SlashCommand::suggest(&self.state, &query);
+                if !matching_commands.is_empty() {
                     self.action_sender
-                        .send(Action::SuggestSuccess(request_id, query, cached))
+                        .send(Action::SuggestSuccess(request_id, query, matching_commands))
                         .ok();
-                    return None;
+                } else {
+                    self.state.search_suggestions.clear();
+                    self.state.suggest_index = None;
+                    self.state.dirty = true;
                 }
-
-                let service = self.service.clone();
-                let sender = self.action_sender.clone();
-                let query_clone = query.clone();
-                self.request_tasks.spawn_suggest(async move {
-                    if let Ok(res) = service.suggest(&query_clone).await {
-                        sender
-                            .send(Action::SuggestSuccess(request_id, query_clone, res))
-                            .ok();
-                    }
-                });
             }
 
             Action::SuggestSuccess(request_id, query, suggestions) => {
                 if request_id != self.state.active_suggest_request {
                     return None;
                 }
-                if !query.starts_with('/')
-                    && (self.state.is_tv_mode
-                        || self.state.active_provider != ProviderKind::MovieBox)
-                {
+                if !query.starts_with('/') {
                     return None;
                 }
                 if self.state.suggest_index.is_some() {
@@ -67,46 +46,16 @@ impl App {
                 if !matches {
                     return None;
                 }
-                if !query.starts_with('/') {
-                    self.state
-                        .suggest_cache
-                        .put(query.clone(), suggestions.clone());
-                }
-
                 self.state.search_suggestions.clear();
 
-                let limit = if query.starts_with('/') { 20 } else { 10 };
-                for raw_title in suggestions.into_iter().take(limit) {
-                    let clean_title = if query.starts_with('/') {
-                        raw_title
-                    } else {
-                        crate::providers::moviebox::clean_moviebox_title(&raw_title).to_string()
-                    };
-
-                    if query.starts_with('/') {
-                        if clean_title.starts_with(&query)
-                            && !self.state.search_suggestions.contains(&clean_title)
-                        {
-                            self.state.search_suggestions.push(clean_title);
-                        }
-                        continue;
-                    }
-
-                    let normalized_query = query
-                        .to_lowercase()
-                        .replace(|c: char| !c.is_alphanumeric(), "");
-                    let normalized_title = clean_title
-                        .to_lowercase()
-                        .replace(|c: char| !c.is_alphanumeric(), "");
-                    if !normalized_title.contains(&normalized_query) && !normalized_query.is_empty()
+                for command in suggestions.into_iter().take(20) {
+                    if command.starts_with(&query)
+                        && !self.state.search_suggestions.contains(&command)
                     {
-                        continue;
-                    }
-
-                    if !self.state.search_suggestions.contains(&clean_title) {
-                        self.state.search_suggestions.push(clean_title);
+                        self.state.search_suggestions.push(command);
                     }
                 }
+                self.state.dirty = true;
             }
 
             Action::SelectSuggestion { query } => {
