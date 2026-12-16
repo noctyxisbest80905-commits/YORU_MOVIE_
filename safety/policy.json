@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "message": "Blocked by Yoru's anime and explicit-content filter.",
   "unverified": "This title could not be checked safely. Try again later or choose another provider.",
   "phrases": [
@@ -48,7 +48,9 @@
     "成人动漫",
     "成人動畫",
     "成人動画",
-    "ポルノ"
+    "ポルノ",
+    "ecchi",
+    "anime edition"
   ],
   "known_titles": [
     "boku no pico",

@@ -1125,5 +1125,19 @@
       ]
     },
     "blocked": true
+  },
+  {
+    "name": "ecchi in title blocked",
+    "value": {
+      "title": "An ecchi release"
+    },
+    "blocked": true
+  },
+  {
+    "name": "anime edition blocked by label",
+    "value": {
+      "title": "An otherwise ordinary Anime Edition"
+    },
+    "blocked": true
   }
 ]

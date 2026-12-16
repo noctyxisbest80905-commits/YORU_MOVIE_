@@ -30,7 +30,12 @@ public class ContentGateTest {
   assertFalse(ContentSafety.blocked(obj("{\"title\":\"Sword Art Online [Hindi]\",\"genres\":[\"Harem\"]}")));
   assertTrue(ContentSafety.blocked(obj("{\"title\":\"Sword Art Online\",\"genres\":[\"Harem\",\"Hentai\"]}")));
  }
- @Test public void homeRecommendationsAreDisabled()throws Exception{try{gate.request("home",new JSONObject());fail();}catch(IllegalArgumentException expected){}assertFalse(calls.contains("home"));}
+ @Test public void featuredAnimeFiltersCandidatesBeforeDetails()throws Exception{
+  JSONArray result=gate.request("search",obj("{\"provider\":\"moviebox\",\"query\":\"Naruto\",\"featured_anime\":true,\"anime_context\":true}")).getJSONArray("data");
+  assertEquals(1,result.length());assertEquals("Naruto",result.getJSONObject(0).getString("title"));
+  result=gate.request("search",obj("{\"provider\":\"moviebox\",\"query\":\"Unapproved Query\",\"featured_anime\":true}")).getJSONArray("data");assertEquals(0,result.length());
+ }
+ @Test public void homeHasSameGate()throws Exception{assertEquals(1,gate.request("home",new JSONObject()).getJSONArray("data").length());}
  @Test public void haremQueryNeverReachesProvider()throws Exception{try{gate.request("search",obj("{\"query\":\"reverse harem anime\"}"));fail();}catch(ContentSafety.Blocked expected){}assertEquals(0,calls.size());}
  @Test public void explicitQueriesNeverReachProvider()throws Exception{try{gate.request("search",obj("{\"query\":\"hentai\"}"));fail();}catch(ContentSafety.Blocked expected){}assertEquals(0,calls.size());}
  @Test public void badContextCannotResolveEvenWithInnocentItem()throws Exception{try{gate.request("play",play("bad"));fail();}catch(ContentSafety.Blocked expected){}assertFalse(calls.contains("resolve"));assertFalse(calls.contains("releases"));}

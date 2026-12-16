@@ -1,0 +1,18 @@
+name: Yoru
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: '16.0'
+targets:
+  Yoru:
+    type: application
+    platform: iOS
+    sources: [Yoru]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.yoru
+        PRODUCT_NAME: Yoru
+        SWIFT_VERSION: '5.0'
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: '1,2'

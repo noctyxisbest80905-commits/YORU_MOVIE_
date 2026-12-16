@@ -19,7 +19,7 @@
 
 .content-filter-notice{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.content-filter-notice h3{font-size:18px;line-height:1.4}.content-filter-notice .hint{line-height:1.6;margin-top:10px}
 
-cam-preference{display:flex;align-items:center;gap:10px;margin-top:18px}.cam-preference input{width:20px;height:20px;min-height:0;accent-color:#e50914}
+.feed-refresh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}.feed-refresh[hidden]{display:none}.cam-preference{display:flex;align-items:center;gap:10px;margin-top:18px}.cam-preference input{width:20px;height:20px;min-height:0;accent-color:#e50914}
 
 /* ============================================================
    YORU UI UPGRADE — append-only layer
@@ -245,3 +245,11 @@ dialog::backdrop{
   animation:yoru-shimmer 1.4s var(--ease) infinite;
 }
 @keyframes yoru-shimmer{100%{transform:translateX(100%)}}
+/* 2026 cinema refresh: focusable poster shelves and softer artwork atmosphere. */
+.hero-art img{filter:blur(24px) saturate(.85);transform:scale(1.14);opacity:.58}
+.hero-shade{background:linear-gradient(90deg,rgba(10,9,15,.98),rgba(10,9,15,.82) 45%,rgba(10,9,15,.34)),linear-gradient(0deg,#0a090f,transparent 55%)}
+.poster-button{border-color:#ffffff30;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.poster-button:hover,.poster-button:focus-visible{transform:translateY(-3px);border-color:#e8d9ff;box-shadow:0 10px 24px #0008}
+.poster-row{padding:8px 4px 20px;scroll-padding:8px}.card-title{min-height:44px;margin-top:4px}
+@media(max-width:700px){.topbar nav{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start}.nav{flex-shrink:0}.hero-shade{background:linear-gradient(90deg,#0a090ff5,#0a090faa),linear-gradient(0deg,#0a090f,transparent 70%)}}
+@media(prefers-reduced-motion:reduce){.poster-button,.poster-button img{transition:none!important}.poster-button:hover,.poster-button:focus-visible{transform:none}}

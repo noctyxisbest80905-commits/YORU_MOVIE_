@@ -14,7 +14,7 @@ from watch_history import History, atomic_json, media_hash, track_vlc
 from content_gate import ContentGate
 
 ROOT = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
-ALLOWED = {'players', 'search', 'details', 'releases', 'subtitles', 'play'}
+ALLOWED = {'players', 'home', 'search', 'details', 'releases', 'subtitles', 'play'}
 
 
 def data_directory() -> Path:
@@ -36,7 +36,17 @@ class Api:
         self._closed = False
         self._history = History(self.storage.parent)
         self._history.cleanup()
-        self._content = ContentGate(self._dispatch, self.storage.with_name('blocked-content-ids.json'))
+        self._content = ContentGate(self._dispatch, self.storage.with_name('blocked-content-ids.json'), self._kids_mode)
+
+    def _kids_mode(self) -> bool:
+        path = self.storage.with_name('settings.json')
+        try:
+            data = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+            # Corrupt settings must not silently disable a previously enabled restriction.
+            if not isinstance(data, dict): return True
+            value = data.get('kids_mode', False)
+            return value if isinstance(value, bool) else True
+        except (OSError, ValueError): return True
 
     def _favorites(self) -> list:
         if not self.storage.exists():
@@ -87,7 +97,7 @@ class Api:
                     data = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
                     if not isinstance(data, dict):
                         raise ValueError('Invalid settings file')
-                    defaults = {'player': '', 'audio_language': '', 'quality': 'auto', 'hide_cam': False}
+                    defaults = {'player': '', 'audio_language': '', 'quality': 'auto', 'hide_cam': False, 'kids_mode': False}
                     settings = {key: data.get(key, value) for key, value in defaults.items()}
                     if action == 'settings':
                         return {'ok': True, 'data': settings}
@@ -96,6 +106,8 @@ class Api:
                         raise ValueError('Unsupported player')
                     if settings['audio_language'] not in {'', 'hin', 'eng', 'tam', 'tel', 'ben', 'mal', 'kan', 'mar', 'pan', 'urd'}:
                         raise ValueError('Unsupported audio language')
+                    if not isinstance(settings['kids_mode'], bool):
+                        raise ValueError('Invalid Kids Mode preference')
                     if not isinstance(settings['hide_cam'], bool):
                         raise ValueError('Invalid CAM preference')
                     if settings['quality'] not in {'auto', '2160', '1080', '720', '480'}:

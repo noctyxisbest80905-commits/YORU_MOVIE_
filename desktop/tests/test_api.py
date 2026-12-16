@@ -45,7 +45,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.api.storage.read_text(), 'not json')
 
     def test_settings_persist(self):
-        self.assertEqual(self.api.dispatch('settings')['data'], {'player': '', 'audio_language': '', 'quality': 'auto', 'hide_cam': False})
+        self.assertEqual(self.api.dispatch('settings')['data'], {'player': '', 'audio_language': '', 'quality': 'auto', 'hide_cam': False, 'kids_mode': False})
         self.assertTrue(self.api.dispatch('save_settings', {'player': 'mpv'})['ok'])
         self.assertEqual(self.api.dispatch('settings')['data']['player'], 'mpv')
 
@@ -55,7 +55,7 @@ class ApiTests(unittest.TestCase):
     def test_audio_and_quality_settings_persist(self):
         self.assertTrue(self.api.dispatch('save_settings', {'audio_language': 'hin', 'quality': '1080'})['ok'])
         self.assertTrue(self.api.dispatch('save_settings', {'player': 'vlc'})['ok'])
-        self.assertEqual(self.api.dispatch('settings')['data'], {'player': 'vlc', 'audio_language': 'hin', 'quality': '1080', 'hide_cam': False})
+        self.assertEqual(self.api.dispatch('settings')['data'], {'player': 'vlc', 'audio_language': 'hin', 'quality': '1080', 'hide_cam': False, 'kids_mode': False})
 
     def test_bad_audio_and_quality_rejected(self):
         self.assertFalse(self.api.dispatch('save_settings', {'audio_language': '--bad'})['ok'])
@@ -64,7 +64,7 @@ class ApiTests(unittest.TestCase):
     def test_old_settings_migrate_on_read(self):
         self.api.storage.parent.mkdir()
         self.api.storage.with_name('settings.json').write_text('{"player":"mpv"}')
-        self.assertEqual(self.api.dispatch('settings')['data'], {'player': 'mpv', 'audio_language': '', 'quality': 'auto', 'hide_cam': False})
+        self.assertEqual(self.api.dispatch('settings')['data'], {'player': 'mpv', 'audio_language': '', 'quality': 'auto', 'hide_cam': False, 'kids_mode': False})
 
     def test_hide_cam_persists_and_is_validated(self):
         self.assertTrue(self.api.dispatch('save_settings', {'hide_cam': True})['ok'])

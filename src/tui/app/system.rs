@@ -641,7 +641,30 @@ impl App {
             }
 
             Action::ShowBrowseMenu => {
-                self.state.set_status_long("Browse recommendations have been removed. Search for a title instead.");
+                let current_mode = self.state.mode();
+                if current_mode == crate::tui::state::AppMode::Tv {
+                    let ctrl_s = crate::tui::text::CTRL_S_STR;
+                    self.state.notify(
+                        NotificationKind::Info,
+                        "TV Mode",
+                        format!("Command /browse is available in Streaming Mode ({ctrl_s})."),
+                    );
+                } else if current_mode == crate::tui::state::AppMode::Streaming
+                    && !matches!(
+                        self.state.active_provider,
+                        crate::providers::models::ProviderKind::MovieBox
+                            | crate::providers::models::ProviderKind::Addons
+                    )
+                {
+                    self.state.set_status_long(
+                        "Browse is available only with the MovieBox or Addons provider.",
+                    );
+                } else {
+                    self.reset_transient_overlays();
+                    self.state.show_browse_popup = true;
+                    self.state.browse_list_state.select(Some(0));
+                    self.state.input_mode = crate::tui::state::InputMode::Normal;
+                }
             }
 
             Action::SelectTheme(theme_name) => {
