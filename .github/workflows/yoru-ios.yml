@@ -14,7 +14,7 @@ jobs:
   simulator:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project
@@ -35,7 +35,7 @@ jobs:
       BUNDLE_ID: ${{ secrets.IOS_BUNDLE_ID }}
       KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: brew install xcodegen
       - name: Install signing assets in temporary keychain
         shell: bash
@@ -63,7 +63,7 @@ jobs:
         run: |
           python3 -c 'import os,plistlib; plistlib.dump({"method":"app-store-connect","teamID":os.environ["TEAM_ID"],"signingStyle":"manual","provisioningProfiles":{os.environ["BUNDLE_ID"]:os.environ["PROFILE_NAME"]}},open(os.environ["RUNNER_TEMP"]+"/ExportOptions.plist","wb"))'
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Yoru.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: yoru-ios-ipa
           path: ${{ runner.temp }}/export/*.ipa
